@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>01 - Agent 框架对比报告</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        .mapping { background: #e8f4fd; padding: 12px 16px; border-left: 4px solid #17a2b8; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+    </style>
+</head>
+<body>
+<h1>01 - Agent 框架对比报告</h1>
+<div class="meta">
+    <span><strong>开始日期：</strong></span>
+    <span><strong>完成日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="section">
+<h2>五维度对比</h2>
+<table>
+    <tr><th>维度</th><th>LangGraph</th><th>CrewAI</th><th>AutoGen</th></tr>
+    <tr><td>状态管理方式</td><td></td><td></td><td></td></tr>
+    <tr><td>错误恢复机制</td><td></td><td></td><td></td></tr>
+    <tr><td>可观测性</td><td></td><td></td><td></td></tr>
+    <tr><td>扩展性</td><td></td><td></td><td></td></tr>
+    <tr><td>生产就绪度</td><td></td><td></td><td></td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>经验映射：当前框架的核心痛点</h2>
+<div class="mapping">
+<table>
+    <tr><th>痛点</th><th>交易系统早就解决了</th><th>机会</th></tr>
+    <tr><td>缺少重试/补偿</td><td>Saga/TCC 模式</td><td></td></tr>
+    <tr><td>无断点续传</td><td>订单状态持久化</td><td></td></tr>
+    <tr><td>可观测性弱</td><td>全链路追踪</td><td></td></tr>
+    <tr><td>无优雅降级</td><td>熔断/限流/降级</td><td></td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<h2>结论</h2>
+<div class="question">哪个框架离"生产可用"最近？差距在哪？</div>
+<div class="answer"></div>
+
+<div class="question">你的经验在哪个框架上最能产生价值？</div>
+<div class="answer"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "embodiedai",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "serve . -l 3000",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bigfg/embodiedAI.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/bigfg/embodiedAI/issues"
+  },
+  "homepage": "https://github.com/bigfg/embodiedAI#readme",
+  "devDependencies": {
+    "serve": "^14.2.6"
+  }
+}

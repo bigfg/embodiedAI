@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>01 - vLLM 请求生命周期分析</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        .mapping { background: #e8f4fd; padding: 12px 16px; border-left: 4px solid #17a2b8; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+        code { background: #f1f3f5; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+        pre { background: #f1f3f5; padding: 15px; border-radius: 6px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+<h1>01 - vLLM 请求生命周期分析</h1>
+<div class="meta">
+    <span><strong>vLLM 版本：</strong></span>
+    <span><strong>开始日期：</strong></span>
+    <span><strong>完成日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="section">
+<h2>请求完整生命周期图</h2>
+<pre>
+<!-- 画出从 API 入口到结果返回的完整链路 -->
+Client Request
+    ↓
+api_server.py: ___函数___
+    ↓
+async_llm_engine.py: ___函数___
+    ↓
+llm_engine.py: step()
+    ├── scheduler.schedule()  → 决定本轮执行哪些请求
+    │   ├── waiting → running（新请求分配显存块）
+    │   ├── running → running（继续执行）
+    │   └── running → swapped（抢占释放显存）
+    ├── model_executor.execute()  → GPU 执行推理
+    └── process_outputs()  → 处理输出 token
+    ↓
+Response Stream
+</pre>
+</div>
+
+<div class="section">
+<h2>调度器核心逻辑（scheduler.py）</h2>
+<h3>状态转换</h3>
+<div class="mapping">
+<table>
+    <tr><th>vLLM 状态</th><th>交易系统类比</th><th>转换条件</th></tr>
+    <tr><td>WAITING</td><td>待支付订单</td><td><!-- 什么条件下进入 RUNNING --></td></tr>
+    <tr><td>RUNNING</td><td>处理中订单</td><td><!-- 什么条件下完成或被抢占 --></td></tr>
+    <tr><td>SWAPPED</td><td>挂起订单（等待资源）</td><td><!-- 什么条件下恢复 --></td></tr>
+    <tr><td>FINISHED</td><td>已完成订单</td><td></td></tr>
+</table>
+</div>
+
+<h3>调度策略分析</h3>
+<p><!-- schedule() 函数的核心逻辑，用伪代码或自己的话描述 --></p>
+</div>
+
+<div class="section">
+<h2>显存管理（block_manager.py）</h2>
+<h3>块分配逻辑</h3>
+<p><!-- 物理块如何分配给逻辑块？block table 怎么维护？ --></p>
+
+<h3>抢占与恢复</h3>
+<p><!-- 抢占时做了什么？恢复时怎么重建状态？ --></p>
+</div>
+
+<div class="section">
+<h2>关键问题自测</h2>
+<div class="question">Q1: vLLM 的调度是 FCFS 还是优先级？有没有请求级别的 SLA 保证？</div>
+<div class="answer"></div>
+
+<div class="question">Q2: 当显存不够新请求时，vLLM 如何决定抢占哪个正在执行的请求？</div>
+<div class="answer"></div>
+
+<div class="question">Q3: 如果让你设计，你会怎么改进 vLLM 的调度器？（结合你的交易系统经验）</div>
+<div class="answer"></div>
+</div>
+</body>
+</html>

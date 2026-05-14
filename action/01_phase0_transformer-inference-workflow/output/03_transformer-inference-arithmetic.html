@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>03 - Transformer Inference Arithmetic 学习报告</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        h3 { color: #34495e; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .meta span { margin-right: 20px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        .mapping { background: #e8f4fd; padding: 12px 16px; border-left: 4px solid #17a2b8; margin: 10px 0; }
+        .highlight { background: #fff3cd; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+        code { background: #f1f3f5; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<h1>03 - Transformer Inference Arithmetic 学习报告</h1>
+
+<div class="meta">
+    <span><strong>资料来源：</strong>Kipply's blog</span>
+    <span><strong>核心主题：</strong>推理性能的 compute/memory bound 分析</span>
+    <span><strong>开始日期：</strong></span>
+    <span><strong>完成日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="highlight">
+    <strong>这是 01 任务中最重要的一篇 —— 直接从系统视角解释推理性能瓶颈。</strong>
+</div>
+
+<div class="section">
+<h2>学习目标</h2>
+<ul>
+    <li>理解 Prefill 阶段为什么是 compute-bound</li>
+    <li>理解 Decode 阶段为什么是 memory-bound</li>
+    <li>能用 arithmetic intensity 判断操作的瓶颈类型</li>
+    <li>理解 batching 对推理吞吐的影响</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>核心概念笔记</h2>
+
+<h3>1. Arithmetic Intensity（计算强度）</h3>
+<p><code>Arithmetic Intensity = FLOPs / Bytes Accessed</code></p>
+<p><!-- 用你的理解解释这个指标的意义 --></p>
+
+<h3>2. Prefill 阶段分析</h3>
+<table>
+    <tr><th>特征</th><th>描述</th></tr>
+    <tr><td>输入</td><td><!-- 所有 prompt tokens 一次性输入 --></td></tr>
+    <tr><td>计算模式</td><td><!-- 大矩阵乘法，高并行度 --></td></tr>
+    <tr><td>瓶颈类型</td><td>Compute-bound</td></tr>
+    <tr><td>类比</td><td><!-- 你的系统经验类比 --></td></tr>
+</table>
+
+<h3>3. Decode 阶段分析</h3>
+<table>
+    <tr><th>特征</th><th>描述</th></tr>
+    <tr><td>输入</td><td><!-- 每次只有 1 个新 token --></td></tr>
+    <tr><td>计算模式</td><td><!-- 矩阵-向量乘法，计算量小但需要加载全部权重 --></td></tr>
+    <tr><td>瓶颈类型</td><td>Memory-bound（受 HBM 带宽限制）</td></tr>
+    <tr><td>类比</td><td><!-- 你的系统经验类比 --></td></tr>
+</table>
+
+<h3>4. Batching 的作用</h3>
+<p><!-- 为什么增加 batch size 能提升 Decode 阶段的 GPU 利用率？ --></p>
+</div>
+
+<div class="section">
+<h2>经验映射（最核心）</h2>
+<div class="mapping">
+    <table>
+        <tr><th>推理系统概念</th><th>你的系统经验</th><th>直觉理解</th></tr>
+        <tr><td>Prefill (compute-bound)</td><td>CPU 密集型批处理任务</td><td></td></tr>
+        <tr><td>Decode (memory-bound)</td><td>高频小包 IO 任务（大量随机读）</td><td></td></tr>
+        <tr><td>Batching 提升吞吐</td><td>请求合并/批量写入（类似 group commit）</td><td></td></tr>
+        <tr><td>KV Cache 占显存</td><td>连接池/会话状态占内存</td><td></td></tr>
+        <tr><td>Continuous Batching</td><td>动态合并请求（不等一个 batch 满才处理）</td><td></td></tr>
+    </table>
+</div>
+</div>
+
+<div class="section">
+<h2>关键数字感觉</h2>
+<table>
+    <tr><th>指标</th><th>典型值</th><th>意义</th></tr>
+    <tr><td>A100 HBM 带宽</td><td>2 TB/s</td><td><!-- Decode 阶段的天花板 --></td></tr>
+    <tr><td>A100 FP16 算力</td><td>312 TFLOPS</td><td><!-- Prefill 阶段的天花板 --></td></tr>
+    <tr><td>7B 模型权重大小(FP16)</td><td>~14 GB</td><td><!-- 每次 Decode 都要读一遍 --></td></tr>
+    <tr><td>单 token Decode 最快时间</td><td>~7ms (14GB/2TB/s)</td><td><!-- 带宽决定的理论下限 --></td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>关键问题自测</h2>
+
+<div class="question">Q1: 为什么 Decode 阶段即使只算 1 个 token，也要加载全部模型权重？</div>
+<div class="answer"><!-- 你的回答 --></div>
+
+<div class="question">Q2: 如果 batch size 从 1 增加到 32，Decode 阶段的吞吐大约提升多少？延迟呢？</div>
+<div class="answer"><!-- 你的回答 --></div>
+
+<div class="question">Q3: 为什么说 "KV Cache 管理是推理系统的核心调度问题"？</div>
+<div class="answer"><!-- 你的回答 --></div>
+
+<div class="question">Q4: 设计推理调度器时，Prefill 和 Decode 应该放在同一个 GPU 上还是分开？各有什么 trade-off？</div>
+<div class="answer"><!-- 你的回答 --></div>
+</div>
+
+<div class="section">
+<h2>对后续学习的指引</h2>
+<ul>
+    <li>理解了 memory-bound → 就能理解为什么 vLLM 要做 PagedAttention（下一篇）</li>
+    <li>理解了 batching → 就能理解为什么 continuous batching 是关键优化</li>
+    <li>理解了 Prefill/Decode 分离 → 就能理解 disaggregated serving 的设计动机</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>疑问与待深入</h2>
+<ul>
+    <li><!-- 学习过程中的疑问记录 --></li>
+</ul>
+</div>
+
+</body>
+</html>

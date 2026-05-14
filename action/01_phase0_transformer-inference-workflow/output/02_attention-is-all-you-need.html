@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>02 - Attention Is All You Need 学习报告</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        h3 { color: #34495e; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .meta span { margin-right: 20px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        .mapping { background: #e8f4fd; padding: 12px 16px; border-left: 4px solid #17a2b8; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+        code { background: #f1f3f5; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<h1>02 - Attention Is All You Need 论文学习报告</h1>
+
+<div class="meta">
+    <span><strong>资料来源：</strong>arxiv 1706.03762</span>
+    <span><strong>重点章节：</strong>架构图 + Section 3</span>
+    <span><strong>开始日期：</strong></span>
+    <span><strong>完成日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="section">
+<h2>学习目标</h2>
+<ul>
+    <li>对照论文确认 Illustrated Transformer 中建立的直觉</li>
+    <li>理解 Scaled Dot-Product Attention 的精确公式</li>
+    <li>理解 FFN 层的作用（不只是 Attention）</li>
+    <li>理解论文中提到的各种维度参数（d_model, d_k, d_v, h）</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>架构图解读</h2>
+
+<h3>Figure 1: 整体架构</h3>
+<p><!-- 用自己的话描述论文架构图中的数据流 --></p>
+
+<h3>Section 3.2: Attention</h3>
+<p><code>Attention(Q,K,V) = softmax(QK^T / √d_k) V</code></p>
+<p><!-- 为什么要除以 √d_k？这个 scaling 解决什么问题？ --></p>
+
+<h3>Section 3.3: Position-wise FFN</h3>
+<p><code>FFN(x) = max(0, xW1+b1)W2+b2</code></p>
+<p><!-- FFN 在整个架构中扮演什么角色？ --></p>
+</div>
+
+<div class="section">
+<h2>关键参数理解</h2>
+<table>
+    <tr><th>参数</th><th>论文取值</th><th>含义</th><th>对推理资源的影响</th></tr>
+    <tr><td>d_model</td><td>512</td><td><!-- 模型维度 --></td><td></td></tr>
+    <tr><td>h (heads)</td><td>8</td><td><!-- 注意力头数 --></td><td></td></tr>
+    <tr><td>d_k = d_v</td><td>64</td><td><!-- 每头维度 --></td><td></td></tr>
+    <tr><td>d_ff</td><td>2048</td><td><!-- FFN 中间维度 --></td><td></td></tr>
+    <tr><td>N (layers)</td><td>6</td><td><!-- 层数 --></td><td></td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>从系统视角看论文</h2>
+<div class="mapping">
+    <p><strong>推理系统需要关注的要点：</strong></p>
+    <ul>
+        <li>Attention 的计算量随序列长度平方增长 → 这是为什么长上下文推理贵</li>
+        <li>KV 的维度 = h × d_k × 2 × N_layers → 这决定了 KV Cache 的显存占用</li>
+        <li>FFN 层参数量通常占模型 2/3 → 这是为什么模型大，但 Attention 是瓶颈</li>
+    </ul>
+</div>
+</div>
+
+<div class="section">
+<h2>关键问题自测</h2>
+
+<div class="question">Q1: 给定一个 7B 参数的模型（32层, 32头, d_model=4096），一个 2048 token 序列的 KV Cache 占多少显存？</div>
+<div class="answer"><!-- 计算过程和结果 --></div>
+
+<div class="question">Q2: 为什么论文用 Multi-Head 而不是一个大的 Attention？从系统角度有什么好处？</div>
+<div class="answer"><!-- 你的回答 --></div>
+
+<div class="question">Q3: Encoder 和 Decoder 的区别对"推理"阶段意味着什么？（提示：现代 LLM 只用 Decoder）</div>
+<div class="answer"><!-- 你的回答 --></div>
+</div>
+
+<div class="section">
+<h2>跳过的部分（了解即可）</h2>
+<ul>
+    <li>Section 4: 训练细节（learning rate schedule, regularization）— 推理系统不需要</li>
+    <li>Section 5/6: 实验结果 — 翻译任务相关，与当前目标无关</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>疑问与待深入</h2>
+<ul>
+    <li><!-- 学习过程中的疑问记录 --></li>
+</ul>
+</div>
+
+</body>
+</html>

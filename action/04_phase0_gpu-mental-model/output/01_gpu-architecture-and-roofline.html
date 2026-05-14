@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>01 - GPU 架构与 Roofline 模型</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        .mapping { background: #e8f4fd; padding: 12px 16px; border-left: 4px solid #17a2b8; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+        code { background: #f1f3f5; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+        pre { background: #f1f3f5; padding: 15px; border-radius: 6px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+<h1>01 - GPU 架构与 Roofline 模型</h1>
+<div class="meta">
+    <span><strong>开始日期：</strong></span>
+    <span><strong>完成日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="section">
+<h2>GPU 简化架构图（手画/描述）</h2>
+<pre>
+<!-- 画出你理解的 GPU 架构简图 -->
+CPU (Host)  ←── PCIe ──→  GPU (Device)
+                            ├── HBM (显存): ___GB, ___TB/s
+                            ├── SM × ___: 计算单元
+                            ├── L2 Cache: ___MB
+                            └── Tensor Core: 矩阵加速
+</pre>
+</div>
+
+<div class="section">
+<h2>Roofline 模型理解</h2>
+<div class="mapping">
+<p><strong>核心公式：</strong></p>
+<p><code>实际性能 = min(峰值算力, 峰值带宽 × 计算强度)</code></p>
+<p><code>计算强度 = FLOPs / Bytes</code></p>
+<p><!-- 用自己的话解释：什么时候是 compute-bound，什么时候是 memory-bound --></p>
+</div>
+
+<h3>推理操作瓶颈分析</h3>
+<table>
+    <tr><th>操作</th><th>计算强度</th><th>瓶颈类型</th><th>原因</th></tr>
+    <tr><td>Prefill (大 batch matmul)</td><td>高</td><td>Compute-bound</td><td></td></tr>
+    <tr><td>Decode (batch=1 matmul)</td><td>低</td><td>Memory-bound</td><td></td></tr>
+    <tr><td>Attention score 计算</td><td></td><td></td><td></td></tr>
+    <tr><td>FFN 层计算</td><td></td><td></td><td></td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>容量计算练习</h2>
+<div class="question">练习：A100 80GB 能同时服务多少个 7B 模型的并发请求？</div>
+<div class="answer">
+<p>模型权重 (fp16): 7B × 2 = 14GB</p>
+<p>剩余显存: 80 - 14 = 66GB</p>
+<p>单请求 KV Cache (4K context): <!-- 计算 --></p>
+<p>最大并发: <!-- 计算 --></p>
+</div>
+
+<div class="question">练习：Decode 阶段单 token 的理论最快延迟是多少？</div>
+<div class="answer">
+<p>需要读取全部权重: 14GB</p>
+<p>A100 带宽: 2TB/s</p>
+<p>理论下限: <!-- 计算 --></p>
+</div>
+</div>
+
+<div class="section">
+<h2>关键问题自测</h2>
+<div class="question">Q1: 为什么 GPU 有这么高的带宽（2TB/s）但 CPU 只有几十 GB/s？架构差异在哪？</div>
+<div class="answer"></div>
+
+<div class="question">Q2: 为什么增加 batch size 能提高 GPU 利用率？从 Roofline 角度解释。</div>
+<div class="answer"></div>
+
+<div class="question">Q3: PCIe 带宽（64GB/s）对推理有什么影响？什么时候会成为瓶颈？</div>
+<div class="answer"><!-- 提示：模型加载、CPU offload、多卡通信 --></div>
+</div>
+</body>
+</html>

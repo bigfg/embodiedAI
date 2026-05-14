@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>01 - vLLM Benchmark 报告</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+        code { background: #f1f3f5; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+<h1>01 - vLLM Benchmark 报告</h1>
+<div class="meta">
+    <span><strong>模型：</strong></span>
+    <span><strong>GPU：</strong></span>
+    <span><strong>vLLM 版本：</strong></span>
+    <span><strong>日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="section">
+<h2>吞吐 vs Batch Size</h2>
+<table>
+    <tr><th>Batch Size</th><th>Throughput (tokens/s)</th><th>Avg Latency (ms)</th><th>P99 Latency (ms)</th><th>GPU Util %</th></tr>
+    <tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>8</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>16</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>32</td><td></td><td></td><td></td><td></td></tr>
+</table>
+<p><strong>分析：</strong><!-- 吞吐在哪个点饱和？为什么？ --></p>
+</div>
+
+<div class="section">
+<h2>延迟 vs Input Length</h2>
+<table>
+    <tr><th>Input Length</th><th>TTFT (ms)</th><th>TPS (decode)</th><th>显存占用</th></tr>
+    <tr><td>128</td><td></td><td></td><td></td></tr>
+    <tr><td>512</td><td></td><td></td><td></td></tr>
+    <tr><td>1024</td><td></td><td></td><td></td></tr>
+    <tr><td>2048</td><td></td><td></td><td></td></tr>
+</table>
+<p><strong>分析：</strong><!-- Prefill 延迟如何随 input length 增长？ --></p>
+</div>
+
+<div class="section">
+<h2>并发压测</h2>
+<table>
+    <tr><th>并发数</th><th>QPS</th><th>P50 (ms)</th><th>P95 (ms)</th><th>P99 (ms)</th><th>错误率</th></tr>
+    <tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>8</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>16</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>32</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>瓶颈分析</h2>
+<div class="question">什么配置下是 compute-bound？什么配置下是 memory-bound？</div>
+<div class="answer"></div>
+
+<div class="question">batch size 增大到某个点后 throughput 不再增长，原因是什么？</div>
+<div class="answer"></div>
+</div>
+
+<div class="section">
+<h2>结论</h2>
+<p><!-- 总结关键发现 --></p>
+</div>
+</body>
+</html>

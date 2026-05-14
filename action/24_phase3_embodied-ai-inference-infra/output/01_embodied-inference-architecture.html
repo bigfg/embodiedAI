@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>01 - 具身智能推理基础设施架构设计</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        .mapping { background: #e8f4fd; padding: 12px 16px; border-left: 4px solid #17a2b8; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+        pre { background: #f1f3f5; padding: 15px; border-radius: 6px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+<h1>01 - 具身智能推理基础设施架构设计</h1>
+<div class="meta">
+    <span><strong>开始日期：</strong></span>
+    <span><strong>完成日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="section">
+<h2>分级推理架构</h2>
+<pre>
+<!-- 画出 L1-L4 分级推理架构 -->
+</pre>
+<table>
+    <tr><th>级别</th><th>部署位置</th><th>延迟要求</th><th>功能</th><th>类比</th></tr>
+    <tr><td>L1 反射级</td><td>端侧</td><td>&lt;10ms</td><td>紧急避障</td><td>CPU L1 Cache</td></tr>
+    <tr><td>L2 技能级</td><td>端侧</td><td>&lt;100ms</td><td>抓取/导航</td><td>CPU L2 Cache</td></tr>
+    <tr><td>L3 规划级</td><td>云端</td><td>&lt;1s</td><td>任务分解</td><td>内存</td></tr>
+    <tr><td>L4 认知级</td><td>云端</td><td>&lt;10s</td><td>复杂推理</td><td>磁盘/远程存储</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>安全推理层设计</h2>
+<div class="mapping">
+<p><strong>类比交易风控：</strong></p>
+<p>推理结果 → 安全校验 → 执行（类似：交易指令 → 风控拦截 → 下单）</p>
+</div>
+<p><!-- 安全校验的具体设计 --></p>
+</div>
+
+<div class="section">
+<h2>模型生命周期 Pipeline</h2>
+<p><!-- 训练→压缩→部署→监控→更新 --></p>
+</div>
+
+<div class="section">
+<h2>性能指标</h2>
+<table>
+    <tr><th>级别</th><th>延迟</th><th>吞吐</th><th>资源消耗</th></tr>
+    <tr><td>L1</td><td></td><td></td><td></td></tr>
+    <tr><td>L2</td><td></td><td></td><td></td></tr>
+    <tr><td>L3</td><td></td><td></td><td></td></tr>
+    <tr><td>L4</td><td></td><td></td><td></td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>可对外分享的成果</h2>
+<p><!-- 博客/演讲/开源计划 --></p>
+</div>
+</body>
+</html>

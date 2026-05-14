@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>04 - vLLM PagedAttention 学习报告</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        h3 { color: #34495e; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .meta span { margin-right: 20px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        .mapping { background: #e8f4fd; padding: 12px 16px; border-left: 4px solid #17a2b8; margin: 10px 0; }
+        .highlight { background: #d4edda; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+        code { background: #f1f3f5; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<h1>04 - vLLM PagedAttention 学习报告</h1>
+
+<div class="meta">
+    <span><strong>资料来源：</strong>Efficient Memory Management for Large Language Model Serving with PagedAttention (arxiv 2309.06180)</span>
+    <span><strong>开始日期：</strong></span>
+    <span><strong>完成日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="highlight">
+    <strong>这篇论文的核心洞察：KV Cache 的内存管理问题 ≈ 操作系统的虚拟内存管理。你有 Linux 内核经验，这是你的主场。</strong>
+</div>
+
+<div class="section">
+<h2>学习目标</h2>
+<ul>
+    <li>理解 KV Cache 碎片化问题的本质</li>
+    <li>理解 PagedAttention 如何借鉴 OS 虚拟内存解决这个问题</li>
+    <li>能说清为什么这个设计让 vLLM 比 HuggingFace 原生推理快 2-4x</li>
+    <li>能类比到你的 Linux 内核经验</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>问题：KV Cache 内存碎片</h2>
+
+<h3>现有方案的问题</h3>
+<p><!-- 为什么之前的实现要预分配最大长度的 KV Cache？这导致了什么浪费？ --></p>
+
+<h3>三种浪费</h3>
+<table>
+    <tr><th>浪费类型</th><th>描述</th><th>OS 内存管理中的对应</th></tr>
+    <tr><td>Reserved（预留浪费）</td><td><!-- 预分配了 max_seq_len 但实际用不完 --></td><td><!-- 你的类比 --></td></tr>
+    <tr><td>Internal fragmentation（内部碎片）</td><td><!-- 分配粒度大于实际需要 --></td><td>页内碎片</td></tr>
+    <tr><td>External fragmentation（外部碎片）</td><td><!-- 不连续的空闲空间无法利用 --></td><td>外部碎片</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>解决方案：PagedAttention</h2>
+
+<h3>核心设计</h3>
+<div class="mapping">
+    <table>
+        <tr><th>OS 虚拟内存</th><th>PagedAttention</th></tr>
+        <tr><td>虚拟地址空间</td><td><!-- 逻辑上的 KV Cache 序列 --></td></tr>
+        <tr><td>物理页帧</td><td><!-- GPU 显存中的 KV Block --></td></tr>
+        <tr><td>页表</td><td><!-- Block Table（逻辑块号→物理块号映射）--></td></tr>
+        <tr><td>按需分配（demand paging）</td><td><!-- 按需分配新 block，不预分配 --></td></tr>
+        <tr><td>Copy-on-Write</td><td><!-- Parallel sampling 时共享 KV Cache --></td></tr>
+    </table>
+</div>
+
+<h3>Block 设计</h3>
+<p><!-- block_size 的选择 trade-off：太大→内部碎片，太小→管理开销 --></p>
+</div>
+
+<div class="section">
+<h2>你的 Linux 内核经验对照</h2>
+<div class="mapping">
+    <p><strong>直接相关的内核知识：</strong></p>
+    <ul>
+        <li>Buddy System → vLLM 的 block allocator</li>
+        <li>Page Table → Block Table</li>
+        <li>CoW (fork) → Parallel Sampling 共享前缀</li>
+        <li>Swap → KV Cache offload to CPU memory（vLLM 也有实现）</li>
+        <li>TLB → Block Table 的 GPU 缓存友好性</li>
+    </ul>
+</div>
+</div>
+
+<div class="section">
+<h2>性能提升来源</h2>
+<table>
+    <tr><th>优化点</th><th>提升原因</th><th>量化效果</th></tr>
+    <tr><td>减少内存浪费</td><td><!-- 能同时服务更多请求 --></td><td></td></tr>
+    <tr><td>消除碎片</td><td><!-- 显存利用率从 ~20% 提升到 ~95% --></td><td></td></tr>
+    <tr><td>CoW 共享</td><td><!-- beam search/parallel sampling 不需要复制 --></td><td></td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>关键问题自测</h2>
+
+<div class="question">Q1: 如果没有 PagedAttention，一个 max_seq_len=2048 的请求实际只生成了 100 个 token，内存浪费率是多少？</div>
+<div class="answer"><!-- 计算过程 --></div>
+
+<div class="question">Q2: PagedAttention 的 block_size 通常是 16 个 token。为什么不是 1（零碎片）？为什么不是 2048（零管理开销）？</div>
+<div class="answer"><!-- trade-off 分析 --></div>
+
+<div class="question">Q3: 类比 Linux：如果让你用内核的内存管理思路重新设计 KV Cache 管理，你会怎么做？和 PagedAttention 有什么异同？</div>
+<div class="answer"><!-- 你的设计思路 --></div>
+
+<div class="question">Q4: PagedAttention 有什么局限性？（提示：非连续内存访问对 GPU 的影响）</div>
+<div class="answer"><!-- 你的回答 --></div>
+</div>
+
+<div class="section">
+<h2>对后续学习的指引</h2>
+<ul>
+    <li>这篇论文理解后 → 读 vLLM 源码（action/06）会非常顺畅</li>
+    <li>PagedAttention 是 vLLM scheduler 的基础 → 调度策略建立在内存管理之上</li>
+    <li>这个思路的延伸：RadixAttention（SGLang）用 radix tree 管理 KV Cache → 进一步优化前缀共享</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>疑问与待深入</h2>
+<ul>
+    <li><!-- 学习过程中的疑问记录 --></li>
+</ul>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>05 - nanoGPT 源码阅读报告</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        h3 { color: #34495e; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .meta span { margin-right: 20px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        .mapping { background: #e8f4fd; padding: 12px 16px; border-left: 4px solid #17a2b8; margin: 10px 0; }
+        .code-note { background: #f8f9fa; padding: 15px; border-radius: 6px; margin: 15px 0; font-family: "SF Mono", Menlo, monospace; font-size: 0.9em; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+        code { background: #f1f3f5; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<h1>05 - nanoGPT 源码阅读报告</h1>
+
+<div class="meta">
+    <span><strong>资料来源：</strong>karpathy/nanoGPT (model.py ~300行核心代码)</span>
+    <span><strong>目标：</strong>验证前面论文/博客建立的理解</span>
+    <span><strong>开始日期：</strong></span>
+    <span><strong>完成日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="section">
+<h2>学习目标</h2>
+<ul>
+    <li>在代码中找到 Q/K/V 的计算</li>
+    <li>看到 Attention 的实际实现（矩阵运算）</li>
+    <li>理解 KV Cache 在代码层面是什么</li>
+    <li>理解 generate() 函数的自回归循环</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>文件结构</h2>
+<table>
+    <tr><th>文件</th><th>作用</th><th>阅读优先级</th></tr>
+    <tr><td><code>model.py</code></td><td>GPT 模型定义（核心）</td><td>P0 - 必读</td></tr>
+    <tr><td><code>sample.py</code></td><td>推理/生成脚本</td><td>P0 - 看自回归循环</td></tr>
+    <tr><td><code>train.py</code></td><td>训练脚本</td><td>P2 - 略读即可</td></tr>
+    <tr><td><code>configurator.py</code></td><td>配置管理</td><td>P2 - 跳过</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>model.py 关键代码段解读</h2>
+
+<h3>1. CausalSelfAttention 类</h3>
+<div class="code-note">
+    <p>找到这段代码，记录行号：_____</p>
+    <p>Q/K/V 的计算方式：</p>
+    <!-- 用自己的话描述代码在做什么 -->
+</div>
+
+<h3>2. Attention Score 计算</h3>
+<div class="code-note">
+    <p>找到 <code>att = (q @ k.transpose(-2, -1)) * (1.0 / math.sqrt(k.size(-1)))</code></p>
+    <p>对应论文公式的哪个部分？</p>
+    <!-- 对照 Attention Is All You Need 的公式 -->
+</div>
+
+<h3>3. Causal Mask</h3>
+<div class="code-note">
+    <p>找到 mask 相关代码，记录行号：_____</p>
+    <p>这个 mask 的作用：</p>
+    <!-- 为什么 Decoder 需要 mask？对推理有什么影响？ -->
+</div>
+
+<h3>4. generate() 函数</h3>
+<div class="code-note">
+    <p>找到自回归生成循环，记录位置：_____</p>
+    <p>循环中每步做了什么：</p>
+    <!-- 描述一次 forward pass + token sampling 的过程 -->
+</div>
+</div>
+
+<div class="section">
+<h2>从代码验证的关键理解</h2>
+<div class="mapping">
+    <table>
+        <tr><th>之前的理论理解</th><th>代码中的验证</th><th>是否一致</th></tr>
+        <tr><td>Q/K/V 是输入经过线性变换得到的</td><td><!-- 找到对应代码 --></td><td></td></tr>
+        <tr><td>Attention 是 softmax(QK^T/√dk)V</td><td><!-- 找到对应代码 --></td><td></td></tr>
+        <tr><td>自回归每次只生成一个 token</td><td><!-- generate() 中的循环 --></td><td></td></tr>
+        <tr><td>Decoder 用 causal mask 防止看到未来</td><td><!-- mask 实现 --></td><td></td></tr>
+    </table>
+</div>
+</div>
+
+<div class="section">
+<h2>关键问题自测</h2>
+
+<div class="question">Q1: nanoGPT 的 generate() 有没有实现 KV Cache？如果没有，每次生成新 token 时有什么重复计算？</div>
+<div class="answer"><!-- 你的回答 --></div>
+
+<div class="question">Q2: 如果要给 nanoGPT 加上 KV Cache，需要修改哪些地方？</div>
+<div class="answer"><!-- 你的设计思路 --></div>
+
+<div class="question">Q3: model.py 中的参数量级（n_layer, n_head, n_embd）如何影响推理速度和显存占用？</div>
+<div class="answer"><!-- 你的回答 --></div>
+</div>
+
+<div class="section">
+<h2>疑问与待深入</h2>
+<ul>
+    <li><!-- 学习过程中的疑问记录 --></li>
+</ul>
+</div>
+
+</body>
+</html>

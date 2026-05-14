@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>01 - Illustrated Transformer 学习报告</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 40px 20px; line-height: 1.8; color: #333; }
+        h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 30px; }
+        h3 { color: #34495e; }
+        .meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 30px; }
+        .meta span { margin-right: 20px; }
+        .section { margin-bottom: 30px; }
+        .question { background: #fff3cd; padding: 12px 16px; border-left: 4px solid #ffc107; margin: 10px 0; }
+        .answer { background: #f8f9fa; padding: 12px 16px; border-left: 4px solid #28a745; margin: 10px 0; }
+        .mapping { background: #e8f4fd; padding: 12px 16px; border-left: 4px solid #17a2b8; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+        th { background: #f1f3f5; }
+        .todo { list-style: none; padding: 0; }
+        .todo li::before { content: "☐ "; }
+        .todo li.done::before { content: "☑ "; color: #28a745; }
+    </style>
+</head>
+<body>
+
+<h1>01 - Illustrated Transformer 学习报告</h1>
+
+<div class="meta">
+    <span><strong>资料来源：</strong>Jay Alammar 博客</span>
+    <span><strong>开始日期：</strong></span>
+    <span><strong>完成日期：</strong></span>
+    <span><strong>状态：</strong>未开始</span>
+</div>
+
+<div class="section">
+<h2>学习目标</h2>
+<ul>
+    <li>理解 Encoder-Decoder 整体架构</li>
+    <li>理解 Self-Attention 的 Q/K/V 计算流程</li>
+    <li>理解 Multi-Head Attention 的含义和作用</li>
+    <li>理解 Positional Encoding 为什么需要</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>核心概念笔记</h2>
+
+<h3>1. 整体架构</h3>
+<p><!-- 用自己的话描述 Transformer 的整体结构 --></p>
+
+<h3>2. Self-Attention 机制</h3>
+<p><!-- Q/K/V 是怎么来的，注意力分数怎么算的 --></p>
+
+<h3>3. Multi-Head Attention</h3>
+<p><!-- 为什么要多头，每个头关注什么 --></p>
+
+<h3>4. 位置编码</h3>
+<p><!-- 为什么 Transformer 需要位置信息，怎么加的 --></p>
+</div>
+
+<div class="section">
+<h2>经验映射</h2>
+<div class="mapping">
+    <p><strong>用你的系统经验类比理解：</strong></p>
+    <table>
+        <tr><th>Transformer 概念</th><th>系统经验类比</th><th>你的理解</th></tr>
+        <tr><td>Self-Attention</td><td>全局索引查询（每个 token 查所有 token）</td><td></td></tr>
+        <tr><td>Multi-Head</td><td>多维度索引（按不同 key 分别查询）</td><td></td></tr>
+        <tr><td>Residual Connection</td><td>旁路/兜底（主路径失败不影响基础信息传递）</td><td></td></tr>
+        <tr><td>Layer Norm</td><td>流量整形/归一化（防止数值爆炸）</td><td></td></tr>
+    </table>
+</div>
+</div>
+
+<div class="section">
+<h2>关键问题自测</h2>
+
+<div class="question">Q1: Self-Attention 的计算复杂度是什么？为什么长序列会成为瓶颈？</div>
+<div class="answer"><!-- 你的回答 --></div>
+
+<div class="question">Q2: KV Cache 的"K"和"V"具体是什么？在推理时为什么要缓存它们？</div>
+<div class="answer"><!-- 你的回答 --></div>
+
+<div class="question">Q3: Decoder 的 Masked Attention 和 Encoder 的 Self-Attention 有什么区别？</div>
+<div class="answer"><!-- 你的回答 --></div>
+</div>
+
+<div class="section">
+<h2>疑问与待深入</h2>
+<ul>
+    <li><!-- 学习过程中的疑问记录 --></li>
+</ul>
+</div>
+
+</body>
+</html>
